@@ -4,7 +4,9 @@
   /* =====================================================================
      Constants & Utilities
      ===================================================================== */
-  const STORAGE_KEY = 'cadence_habits_v1';
+  const STORAGE_KEY = 'cadence_habits_v2';
+  const LEGACY_STORAGE_KEY = 'cadence_habits_v1';
+  const DEMO_IDS = ['h_meditation', 'h_eau', 'h_deepwork', 'h_marche', 'h_lecture', 'h_revue'];
   const THEME_KEY = 'cadence_theme_v1';
   const DAY_LABELS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
   const DAY_FULL = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
@@ -166,21 +168,50 @@
     return { version: 1, habits, logs, notes, seeded: true };
   }
 
+  function createEmptyData() {
+    return { version: 2, habits: [], logs: {}, notes: {}, seeded: false };
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        const seed = createSeedData();
-        saveState(seed);
-        return seed;
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.habits)) {
+          return {
+            version: 2,
+            habits: parsed.habits,
+            logs: parsed.logs || {},
+            notes: parsed.notes || {},
+            seeded: false
+          };
+        }
       }
-      const parsed = JSON.parse(raw);
-      if (!parsed || !Array.isArray(parsed.habits)) return createSeedData();
-      return { version: 1, habits: parsed.habits, logs: parsed.logs || {}, notes: parsed.notes || {}, seeded: !!parsed.seeded };
+
+      // Migration automatique depuis v1 : efface les scores de démonstration pour démarrer à zéro
+      const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacyRaw) {
+        try {
+          const legacy = JSON.parse(legacyRaw);
+          const customHabits = Array.isArray(legacy && legacy.habits)
+            ? legacy.habits.filter(h => !DEMO_IDS.includes(h.id))
+            : [];
+          const migrated = { version: 2, habits: customHabits, logs: {}, notes: {}, seeded: false };
+          saveState(migrated);
+          localStorage.removeItem(LEGACY_STORAGE_KEY);
+          return migrated;
+        } catch (err) {
+          localStorage.removeItem(LEGACY_STORAGE_KEY);
+        }
+      }
+
+      const empty = createEmptyData();
+      saveState(empty);
+      return empty;
     } catch (e) {
       storageAvailable = false;
       document.getElementById('storage-warning').classList.remove('hidden');
-      return createSeedData();
+      return createEmptyData();
     }
   }
 
@@ -1071,7 +1102,9 @@
   // Register offline Service Worker
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').then(reg => {
+        if (reg && reg.update) reg.update().catch(() => {});
+      }).catch(() => {});
     });
   }
 
