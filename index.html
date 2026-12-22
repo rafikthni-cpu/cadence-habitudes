@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Cadence — Suivi d’habitudes</title>
+  <meta name="description" content="Application personnelle de suivi d’habitudes quotidiennes, hors-ligne et installable sur iPhone." />
+
+  <!-- iOS / PWA configuration -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Cadence" />
+  <meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0e1417" media="(prefers-color-scheme: dark)" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" stroke-opacity="0.26" />
+            <path d="M12 3a9 9 0 0 1 8.48 6" />
+            <path d="M8.5 12.5l2.5 2.5 4.5-5" />
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <h1 class="brand-title">Cadence</h1>
+          <p class="brand-subtitle truncate" id="header-subtitle">Suivi quotidien d’habitudes</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-theme" type="button" class="btn-icon" aria-label="Changer de thème" title="Thème (Auto / Clair / Sombre)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <div class="menu-wrapper" id="data-menu-wrapper">
+          <button id="btn-data-menu" type="button" class="btn-secondary" aria-haspopup="true" aria-expanded="false" title="Données et réglages">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="btn-label-desktop">Données</span>
+          </button>
+          <div id="data-menu" class="dropdown-menu hidden" role="menu">
+            <button type="button" id="btn-install-guide" class="menu-item" role="menuitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              Installer sur iPhone
+            </button>
+            <div class="menu-divider"></div>
+            <button type="button" id="btn-export" class="menu-item" role="menuitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Exporter en JSON
+            </button>
+            <button type="button" id="btn-import-trigger" class="menu-item" role="menuitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Importer une sauvegarde
+            </button>
+            <input id="input-import-file" type="file" accept="application/json,.json" class="hidden" />
+            <div class="menu-divider"></div>
+            <button type="button" id="btn-reset-demo" class="menu-item" role="menuitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              Charger les exemples
+            </button>
+            <button type="button" id="btn-clear-all" class="menu-item danger" role="menuitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              Tout effacer (zéro)
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-new-habit" type="button" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span class="btn-label-desktop">Nouvelle</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Desktop Tabs -->
+    <nav class="tabs-desktop" aria-label="Vues principales">
+      <div class="segmented">
+        <button type="button" data-tab="today" class="seg-btn active">Aujourd’hui</button>
+        <button type="button" data-tab="grid" class="seg-btn">Grille</button>
+        <button type="button" data-tab="stats" class="seg-btn">Statistiques</button>
+      </div>
+      <span id="storage-warning" class="hidden" style="font-size:12px;color:var(--warning)">Mode mémoire temporaire</span>
+    </nav>
+
+    <!-- Main View -->
+    <main id="main-content" class="main-content"></main>
+  </div>
+
+  <!-- Mobile Bottom Navigation (iOS-style) -->
+  <nav class="tabs-mobile" aria-label="Navigation mobile">
+    <button type="button" data-tab="today" class="mobile-tab-btn active">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="9 12 11 14 15 10"/></svg>
+      <span>Aujourd’hui</span>
+    </button>
+    <button type="button" data-tab="grid" class="mobile-tab-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
+      <span>Grille</span>
+    </button>
+    <button type="button" data-tab="stats" class="mobile-tab-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Stats</span>
+    </button>
+  </nav>
+
+  <!-- Create / Edit Habit Modal -->
+  <div id="habit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="habit-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="habit-modal-title" class="modal-title">Nouvelle habitude</h2>
+        <button type="button" id="btn-close-modal" class="btn-ghost" aria-label="Fermer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="habit-form" class="modal-body">
+        <input type="hidden" id="field-id" />
+
+        <div>
+          <label for="field-name" class="field-label">Nom de l’habitude</label>
+          <input id="field-name" class="field-input" type="text" required maxlength="60" placeholder="Ex. Lire 20 pages, Méditer, Courir..." />
+          <p id="form-error" class="field-error hidden"></p>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="field-category" class="field-label">Catégorie</label>
+            <select id="field-category" class="field-select">
+              <option value="Santé">Santé</option>
+              <option value="Esprit">Esprit</option>
+              <option value="Productivité">Productivité</option>
+              <option value="Apprentissage">Apprentissage</option>
+              <option value="Créativité">Créativité</option>
+              <option value="Social">Social</option>
+            </select>
+          </div>
+          <div>
+            <label for="field-moment" class="field-label">Moment</label>
+            <select id="field-moment" class="field-select">
+              <option value="matin">Matin</option>
+              <option value="journee">Journée</option>
+              <option value="soir">Soir</option>
+              <option value="any">À tout moment</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <span class="field-label">Type d’objectif</span>
+          <div class="grid-2">
+            <button type="button" data-type="binary" class="choice-btn type-btn">Oui / Non (simple)</button>
+            <button type="button" data-type="count" class="choice-btn type-btn">Objectif chiffré</button>
+          </div>
+        </div>
+
+        <div id="count-options" class="grid-3 hidden">
+          <div>
+            <label for="field-target" class="field-label">Objectif</label>
+            <input id="field-target" class="field-input tabular-nums" type="number" min="0.1" step="any" value="30" />
+          </div>
+          <div>
+            <label for="field-step" class="field-label">Pas (+/-)</label>
+            <input id="field-step" class="field-input tabular-nums" type="number" min="0.1" step="any" value="5" />
+          </div>
+          <div>
+            <label for="field-unit" class="field-label">Unité</label>
+            <input id="field-unit" class="field-input" type="text" maxlength="16" placeholder="min, L, p." value="min" />
+          </div>
+        </div>
+
+        <div>
+          <span class="field-label">Fréquence</span>
+          <div class="preset-row">
+            <button type="button" data-freq-preset="all" class="preset-btn">Tous les jours</button>
+            <button type="button" data-freq-preset="weekdays" class="preset-btn">Lun – Ven</button>
+            <button type="button" data-freq-preset="weekend" class="preset-btn">Week-end</button>
+          </div>
+          <div class="grid-7" id="days-selector"></div>
+        </div>
+
+        <div>
+          <span class="field-label">Couleur d’accent</span>
+          <div class="color-row" id="color-selector"></div>
+        </div>
+
+        <div>
+          <label for="field-hint" class="field-label">Repère ou intention (optionnel)</label>
+          <input id="field-hint" class="field-input" type="text" maxlength="80" placeholder="Ex. Après le café du matin · 07h30" />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-delete-habit" class="btn-danger-text hidden">Supprimer</button>
+          <div style="display:flex;gap:8px;margin-left:auto">
+            <button type="button" id="btn-cancel-modal" class="btn-secondary">Annuler</button>
+            <button type="submit" id="btn-save-habit" class="btn-primary">Enregistrer</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop center-always hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-panel narrow">
+      <h3 id="confirm-title" class="modal-title">Confirmation</h3>
+      <p id="confirm-message" class="hero-sub" style="line-height:1.5;margin-top:8px;margin-bottom:18px"></p>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button type="button" id="btn-confirm-cancel" class="btn-secondary">Annuler</button>
+        <button type="button" id="btn-confirm-ok" class="btn-primary" style="background:var(--error)">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- iPhone Install Guide Modal -->
+  <div id="install-modal" class="modal-backdrop center-always hidden" role="dialog" aria-modal="true" aria-labelledby="install-title">
+    <div class="modal-panel narrow">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <h3 id="install-title" class="modal-title">Installer sur iPhone</h3>
+        <button type="button" id="btn-close-install" class="btn-ghost" aria-label="Fermer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <ol class="install-steps">
+        <li>Ouvrez cette page dans <strong>Safari</strong> <span>(pas dans un navigateur intégré).</span></li>
+        <li>Touchez le bouton <strong>Partager</strong> <span>(le carré avec une flèche vers le haut).</span></li>
+        <li>Faites défiler et choisissez <strong>Sur l’écran d’accueil</strong>.</li>
+        <li>Touchez <strong>Ajouter</strong> en haut à droite.</li>
+      </ol>
+      <p class="hero-sub" style="margin-top:14px">L’application fonctionne ensuite en plein écran et hors ligne avec vos données enregistrées sur votre iPhone.</p>
+      <div style="display:flex;justify-content:flex-end;margin-top:16px">
+        <button type="button" id="btn-install-done" class="btn-primary">Compris</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden">
+    <span id="toast-text" class="truncate"></span>
+    <button type="button" id="toast-action" class="toast-action hidden">Annuler</button>
+  </div>
+
+  <!-- SVG Tooltip -->
+  <div id="chart-tooltip" class="chart-tooltip hidden"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
